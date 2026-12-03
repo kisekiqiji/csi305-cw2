@@ -1,0 +1,4 @@
+model,tp,tn,fp,fn,accuracy,fpr,fnr,spoof_detection_rate,eer_reported
+AASIST,238,27,223,12,0.5300,0.8920,0.0480,0.9520,0.3600
+Spectra-AASIST,237,194,56,13,0.8620,0.2240,0.0520,0.9480,0.1640
+Spectra-0,234,185,65,16,0.8380,0.2600,0.0640,0.9360,0.1720

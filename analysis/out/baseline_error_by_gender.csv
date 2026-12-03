@@ -1,0 +1,13 @@
+model,label,gender,n,error_rate
+AASIST,bonafide,F,125.0000,0.9040
+AASIST,bonafide,M,125.0000,0.8800
+AASIST,spoof,F,125.0000,0.0560
+AASIST,spoof,M,125.0000,0.0400
+Spectra-0,bonafide,F,125.0000,0.2240
+Spectra-0,bonafide,M,125.0000,0.2960
+Spectra-0,spoof,F,125.0000,0.0400
+Spectra-0,spoof,M,125.0000,0.0880
+Spectra-AASIST,bonafide,F,125.0000,0.2160
+Spectra-AASIST,bonafide,M,125.0000,0.2320
+Spectra-AASIST,spoof,F,125.0000,0.0560
+Spectra-AASIST,spoof,M,125.0000,0.0480
