@@ -1,0 +1,4 @@
+model,condition,samples,tp,tn,fp,fn,accuracy,fpr,fnr,spoof_detection_rate,eer,score_policy,threshold
+aasist,clean,500,238,27,223,12,0.53,0.892,0.048,0.952,0.36,softmax_spoof,0.5
+spectra_0,clean,500,234,185,65,16,0.838,0.26,0.064,0.936,0.172,softmax_spoof,0.5
+spectra_aasist,clean,500,237,194,56,13,0.862,0.224,0.052,0.948,0.16400000000000003,softmax_spoof,0.5

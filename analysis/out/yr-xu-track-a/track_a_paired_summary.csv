@@ -1,0 +1,10 @@
+model,condition,label,pairs,clean_fp,clean_fpr,transformed_fp,transformed_fpr,mean_score_shift,label_flip_count,already_wrong_count,new_error_count,corrected_error_count,persistent_error_count
+aasist,mp3_bitrate32,bonafide,250,223,0.892,221,0.884,-0.0011591888776145227,10,223,4,6,217
+aasist,noise_snr20_seed307,bonafide,250,223,0.892,238,0.952,0.05877700477833385,17,223,16,1,222
+aasist,reverb_rt600.25_seed307,bonafide,250,223,0.892,250,1.0,0.12182779580275013,27,223,27,0,223
+spectra_0,mp3_bitrate32,bonafide,250,65,0.26,73,0.292,0.04376980862745084,22,65,15,7,58
+spectra_0,noise_snr20_seed307,bonafide,250,65,0.26,99,0.396,0.14524944328501677,50,65,42,8,57
+spectra_0,reverb_rt600.25_seed307,bonafide,250,65,0.26,96,0.384,0.1306468440341917,75,65,53,22,43
+spectra_aasist,mp3_bitrate32,bonafide,250,56,0.224,61,0.244,0.017302061947670665,23,56,14,9,47
+spectra_aasist,noise_snr20_seed307,bonafide,250,56,0.224,144,0.576,0.32757894578338786,92,56,90,2,54
+spectra_aasist,reverb_rt600.25_seed307,bonafide,250,56,0.224,54,0.216,-0.008418400235258073,68,56,33,35,21
