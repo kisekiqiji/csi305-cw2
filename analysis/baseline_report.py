@@ -1,4 +1,4 @@
-﻿"""Build the baseline tables and figures from results/baseline/predictions.csv."""
+"""Build the baseline tables and figures from results/baseline/predictions.csv."""
 import sys
 from pathlib import Path
 
