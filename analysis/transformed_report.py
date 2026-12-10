@@ -1,11 +1,4 @@
-"""Transformation-attack analysis: per-track tables + figures from paired_summary.csv.
-
-Track A view = bonafide rows (FPR, false alarms, score shift up).
-Track B view = spoof rows    (FNR, spof detection rate, score shift down).
-
-Usage:
-    python analysis/transformed_report.py [results/transformed] [analysis/out]
-"""
+"""Build the transformation tables and figures from results/transformed/paired_summary.csv."""
 import sys
 from pathlib import Path
 
@@ -34,7 +27,7 @@ def condition_type(name):
 
 
 def short_label(name):
-    """noise_snr20_seed307 -> 'noise 20dB'"""
+    """Short two-line label for one condition name."""
     parts = name.split("_")
     t = parts[0]
     rest = [p for p in parts[1:] if not p.startswith("seed")]
@@ -59,7 +52,7 @@ conds = sorted(ps["condition"].unique(),
 print(f"conditions ({len(conds)}): {conds}")
 print(f"pairs per row group: {sorted(ps['pairs'].unique())}")
 
-# ---------------------------------------------------------------- long table
+# Long-format table: one row per model, condition and class
 rows = []
 for _, r in ps.iterrows():
     is_bona = r["label"] == "bonafide"
@@ -83,7 +76,7 @@ long = pd.DataFrame(rows).sort_values(["track", "model", "condition"],
                                       if s.name == "condition" else s)
 long.to_csv(OUT / "attacked_paired_long.csv", index=False, float_format="%.4f")
 
-# ---------------------------------------------------------------- markdown tables
+# Markdown tables for Track A and Track B
 def md_table(df, track, metric_name):
     sub = df[df.track == track]
     out = [f"### {track} — {metric_name}", "",
@@ -103,7 +96,7 @@ md = ["# Transformation attack — paired results (clean vs transformed, same fi
       ""]
 (OUT / "attacked_paired_tables.md").write_text("\n".join(md), encoding="utf-8")
 
-# ---------------------------------------------------------------- figures
+# Figures: FPR for Track A, FNR for Track B
 def grouped_bars(track, value, ylabel, title, fname):
     sub_all = long[long.track == track]
     fig, ax = plt.subplots(figsize=(11, 4.2))

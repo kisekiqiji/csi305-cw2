@@ -1,12 +1,4 @@
-"""Baseline analysis: tables + figures from results/baseline/.
-
-Reads the saved predictions (never modifies them) and writes
-analysis/out/*.csv|*.md|*.png.
-
-Usage:
-    python analysis/baseline_report.py
-    python analysis/baseline_report.py results/baseline analysis/out
-"""
+﻿"""Build the baseline tables and figures from results/baseline/predictions.csv."""
 import sys
 from pathlib import Path
 
@@ -34,8 +26,9 @@ counts = df.groupby("model").size().to_dict()
 assert all(v == 500 for v in counts.values()), f"each model needs 500 rows, got {counts}"
 assert df["score"].between(0, 1).all(), "scores must be within [0, 1]"
 
-# ---------------------------------------------------------------- 1. metric table
+# Metric table: confusion counts, FPR/FNR and reported EER
 def metrics(g):
+    """Return confusion counts and rates for one model's rows."""
     tp = int(((g.label == "spoof") & (g.predicted_label == "spoof")).sum())
     tn = int(((g.label == "bonafide") & (g.predicted_label == "bonafide")).sum())
     fp = int(((g.label == "bonafide") & (g.predicted_label == "spoof")).sum())
@@ -65,7 +58,7 @@ for _, r in table.iterrows():
 (OUT / "baseline_table.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 print("\n".join(md))
 
-# ---------------------------------------------------------------- 2. per-codec FPR
+# FPR by codec, for the bonafide files only
 bon = df[df.label == "bonafide"]
 by_codec = (bon.groupby(["model", "codec"])
               .apply(lambda g: pd.Series({"n": len(g), "fp": int((g.predicted_label == "spoof").sum()),
@@ -77,7 +70,7 @@ by_codec.to_csv(OUT / "baseline_fpr_by_codec.csv", index=False, float_format="%.
 print("\nFPR by codec (bonafide, n=250):")
 print(by_codec.pivot(index="codec", columns="model", values="fpr").round(3).to_string())
 
-# ---------------------------------------------------------------- 4. per-attack FNR
+# FNR by attack ID, for the spoof files only
 spo = df[df.label == "spoof"]
 by_attack = (spo.groupby(["model", "attack_id"])
                 .apply(lambda g: pd.Series({"n": len(g), "fn": int((g.predicted_label == "bonafide").sum()),
@@ -89,7 +82,7 @@ by_attack.to_csv(OUT / "baseline_fnr_by_attack.csv", index=False, float_format="
 print("\nFNR by attack (spoof, n=250):")
 print(by_attack.pivot(index="attack_id", columns="model", values="fnr").round(3).to_string())
 
-# ---------------------------------------------------------------- 5. gender split
+# Error rate split by label and gender
 gen = (df.groupby(["model", "label", "gender"])
          .apply(lambda g: pd.Series({"n": len(g), "error_rate": float((~g.correct).mean())}),
                 include_groups=False)
@@ -99,7 +92,7 @@ gen.to_csv(OUT / "baseline_error_by_gender.csv", index=False, float_format="%.4f
 print("\nerror rate by label x gender:")
 print(gen.pivot_table(index=["label", "gender"], columns="model", values="error_rate").round(3).to_string())
 
-# ---------------------------------------------------------------- 6. error overlap
+# How many detectors got each file wrong
 wide = df.pivot_table(index="sample_id", columns="model", values="correct", aggfunc="first")
 wide["label"] = df.groupby("sample_id")["label"].first()
 wide["n_wrong"] = (~wide[MODELS]).sum(axis=1)
@@ -108,7 +101,7 @@ overlap.to_csv(OUT / "baseline_error_overlap.csv")
 print("\nnumber of samples wrong in exactly k detectors:")
 print(overlap.to_string())
 
-# ---------------------------------------------------------------- 7. score histograms
+# Figure: score distributions per detector
 fig, axes = plt.subplots(1, 3, figsize=(13, 3.4), sharey=True)
 bins = np.linspace(0, 1, 41)
 for ax, model in zip(axes, MODELS):
@@ -127,7 +120,7 @@ fig.suptitle("Clean baseline score distributions", fontsize=12)
 fig.tight_layout()
 fig.savefig(OUT / "baseline_score_hist.png", dpi=200)
 
-# ---------------------------------------------------------------- 8. FPR by codec figure
+# Figure: FPR by codec per detector
 piv = by_codec.pivot(index="codec", columns="model", values="fpr")
 order = sorted(piv.index, key=lambda c: (c == "-", c))
 piv = piv.loc[order]
